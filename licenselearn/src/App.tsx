@@ -213,6 +213,12 @@ export const App: React.FC = () => {
     setProgress((prev) => ({ ...prev, stateId: cfg.stateId, examConfig: cfg }));
   };
 
+  const handleImport = (imported: PlayerProgress) => {
+    setProgress(imported);
+    saveProgress(imported);
+    pushToast('Backup Restored', 'Your saved LicenseLearn progress has been loaded.');
+  };
+
   const handleReset = () => {
     const fresh = createDefaultProgress();
     setProgress(fresh);
@@ -277,6 +283,7 @@ export const App: React.FC = () => {
           <SettingsView
             progress={progress}
             onUpdate={handleUpdate}
+            onImport={handleImport}
             onReset={handleReset}
             onNavigate={handleNavigate}
           />

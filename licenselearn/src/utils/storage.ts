@@ -72,6 +72,33 @@ export function saveProgress(progress: PlayerProgress): void {
   }
 }
 
+export function parseProgressBackup(raw: string): PlayerProgress | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<PlayerProgress>;
+    if (!parsed || typeof parsed !== 'object' || typeof parsed.totalXP !== 'number' || !parsed.levels) {
+      return null;
+    }
+    const defaults = createDefaultProgress();
+    return {
+      ...defaults,
+      ...parsed,
+      levels: {
+        1: { ...defaults.levels[1], ...(parsed.levels?.[1] ?? {}) },
+        2: { ...defaults.levels[2], ...(parsed.levels?.[2] ?? {}) },
+        3: { ...defaults.levels[3], ...(parsed.levels?.[3] ?? {}) },
+        4: { ...defaults.levels[4], ...(parsed.levels?.[4] ?? {}) },
+      },
+      sound: { ...defaults.sound, ...(parsed.sound ?? {}) },
+      examConfig: { ...defaults.examConfig, ...(parsed.examConfig ?? {}) },
+      categoryStats: parsed.categoryStats ?? {},
+      examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function isLevelUnlocked(progress: PlayerProgress, level: 1 | 2 | 3 | 4): boolean {
   if (level === 1) return true;
   if (progress.unlockAllPreview) return true;

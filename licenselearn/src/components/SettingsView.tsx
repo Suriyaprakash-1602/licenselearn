@@ -1,20 +1,44 @@
 import React, { useState } from 'react';
-import { RotateCcw, Save, Volume2, VolumeX } from 'lucide-react';
+import { RotateCcw, Save, Upload, Volume2, VolumeX } from 'lucide-react';
 import { PlayerProgress, VehiclePreference, ViewId } from '../types';
 import { STATE_PRESETS } from '../data/config';
 import { audio } from '../utils/audio';
+import { parseProgressBackup } from '../utils/storage';
 
 interface SettingsViewProps {
   progress: PlayerProgress;
   onUpdate: (patch: Partial<PlayerProgress>) => void;
+  onImport: (imported: PlayerProgress) => void;
   onReset: () => void;
   onNavigate: (view: ViewId) => void;
 }
 
-export const SettingsView: React.FC<SettingsViewProps> = ({ progress, onUpdate, onReset, onNavigate }) => {
+export const SettingsView: React.FC<SettingsViewProps> = ({ progress, onUpdate, onImport, onReset, onNavigate }) => {
   const [name, setName] = useState(progress.playerName);
   const [savedMsg, setSavedMsg] = useState('');
+  const [importMsg, setImportMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = parseProgressBackup(String(reader.result ?? ''));
+      if (parsed) {
+        onImport(parsed);
+        setName(parsed.playerName);
+        setImportMsg('Backup restored successfully!');
+        audio.correct();
+      } else {
+        setImportMsg('Invalid backup file — please choose a LicenseLearn JSON export.');
+        audio.incorrect();
+      }
+      setTimeout(() => setImportMsg(''), 3500);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
 
   const selectedState = STATE_PRESETS.find((s) => s.id === progress.stateId) ?? STATE_PRESETS[0];
 
@@ -155,6 +179,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ progress, onUpdate, 
             <strong>Preview Unlock All Levels</strong> (allows instructors or reviewers to jump straight into Levels 2–4 without completing prerequisites first)
           </span>
         </label>
+      </div>
+
+      <div className="panel" style={{ marginBottom: 18 }}>
+        <h3 style={{ marginBottom: 8 }}>Restore Progress Backup</h3>
+        <p style={{ fontSize: '0.88rem', color: '#475569', marginBottom: 12 }}>
+          Import a previously exported LicenseLearn JSON backup file to restore your XP, levels, exam history, and badges.
+        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
+            <Upload size={15} /> Import JSON Backup
+            <input type="file" accept="application/json,.json" onChange={handleImportFile} style={{ display: 'none' }} />
+          </label>
+          {importMsg && (
+            <span style={{ fontSize: '0.86rem', fontWeight: 700, color: importMsg.startsWith('Invalid') ? '#DC2626' : '#059669' }}>
+              {importMsg}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="panel" style={{ borderColor: '#FECACA', background: '#FEF2F2' }}>
