@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Award } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import { ExamConfig, ExamResultRecord, PlayerProgress, ViewId } from './types';
 import { ACHIEVEMENTS, LEVEL_PASS_THRESHOLDS, XP_REWARDS } from './data/config';
 import { audio } from './utils/audio';
@@ -34,6 +36,25 @@ export const App: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [view]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let removeListener: (() => void) | undefined;
+    CapApp.addListener('backButton', () => {
+      setView((current) => {
+        if (current !== 'dashboard') {
+          return 'dashboard';
+        }
+        CapApp.exitApp();
+        return current;
+      });
+    }).then((handle) => {
+      removeListener = () => handle.remove();
+    });
+    return () => {
+      removeListener?.();
+    };
+  }, []);
 
   const pushToast = useCallback((title: string, subtitle: string) => {
     const id = `${Date.now()}-${Math.random()}`;
