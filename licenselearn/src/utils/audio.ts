@@ -51,6 +51,17 @@ class AudioEngine {
     osc.stop(now + duration + 0.02);
   }
 
+  private vibrate(pattern: number | number[]) {
+    if (this.settings.muted) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(pattern);
+      } catch {
+        // Ignore unsupported vibration errors gracefully.
+      }
+    }
+  }
+
   public click() {
     this.playTone(540, 0.045, 'triangle', 0, 0.14);
   }
@@ -58,17 +69,20 @@ class AudioEngine {
   public correct() {
     this.playTone(523.25, 0.11, 'sine', 0, 0.22); // C5
     this.playTone(659.25, 0.16, 'sine', 0.08, 0.24); // E5
+    this.vibrate(25);
   }
 
   public incorrect() {
     this.playTone(260, 0.14, 'sawtooth', 0, 0.1);
     this.playTone(196, 0.2, 'sawtooth', 0.11, 0.1);
+    this.vibrate([35, 35, 35]);
   }
 
   public unsafeAlert() {
     this.playTone(310, 0.12, 'square', 0, 0.1);
     this.playTone(220, 0.16, 'square', 0.12, 0.1);
     this.playTone(170, 0.22, 'sawtooth', 0.24, 0.1);
+    this.vibrate([80, 40, 120]);
   }
 
   public tick() {
