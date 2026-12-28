@@ -28,6 +28,8 @@ export const Level1Signs: React.FC<Level1Props> = ({ onRecordAnswer, onCompleteL
   const [seed, setSeed] = useState(0);
   const [stage, setStage] = useState<Stage>('A');
   const [showGuide, setShowGuide] = useState(false);
+  const [guideSearch, setGuideSearch] = useState('');
+  const [guideFilter, setGuideFilter] = useState<'all' | SignCategory>('all');
 
   // Totals across all 4 challenges
   const [correctCount, setCorrectCount] = useState(0);
@@ -339,8 +341,32 @@ export const Level1Signs: React.FC<Level1Props> = ({ onRecordAnswer, onCompleteL
               <X size={14} /> Close
             </button>
           </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            <input
+              type="search"
+              value={guideSearch}
+              onChange={(e) => setGuideSearch(e.target.value)}
+              placeholder="Search signs (e.g. stop, parking, school)..."
+              aria-label="Search traffic signs"
+              style={{ flex: 1, minWidth: 180, padding: '8px 12px', borderRadius: 10, border: '1.5px solid #CBD5E1', fontSize: 16 }}
+            />
+            {(['all', 'mandatory', 'cautionary', 'informatory'] as const).map((cat) => (
+              <button
+                key={cat}
+                className={`btn btn-sm ${guideFilter === cat ? 'btn-navy' : 'btn-outline'}`}
+                onClick={() => setGuideFilter(cat)}
+              >
+                {cat === 'all' ? 'All' : cat.charAt(0).toUpperCase() + cat.slice(1)}
+              </button>
+            ))}
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(126px, 1fr))', gap: 10, maxHeight: 340, overflowY: 'auto', WebkitOverflowScrolling: 'touch', paddingRight: 4 }}>
-            {TRAFFIC_SIGNS.map((s) => (
+            {TRAFFIC_SIGNS.filter((s) => {
+              const matchesCat = guideFilter === 'all' || s.category === guideFilter;
+              const q = guideSearch.trim().toLowerCase();
+              const matchesText = !q || s.name.toLowerCase().includes(q) || s.shortDesc.toLowerCase().includes(q);
+              return matchesCat && matchesText;
+            }).map((s) => (
               <div key={s.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 12, padding: 10, textAlign: 'center' }}>
                 <TrafficSignSVG signId={s.id} size={58} />
                 <div style={{ fontWeight: 700, fontSize: '0.84rem', marginTop: 6 }}>{s.name}</div>
