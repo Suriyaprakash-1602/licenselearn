@@ -121,6 +121,16 @@ export const Level4Exam: React.FC<Level4Props> = ({ progress, onUpdateConfig, on
     return () => window.clearInterval(id);
   }, [phase, submitExam]);
 
+  // Close confirm submit modal on Escape
+  useEffect(() => {
+    if (!showConfirm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowConfirm(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showConfirm]);
+
   const startExam = () => {
     audio.click();
     submittedRef.current = false;
