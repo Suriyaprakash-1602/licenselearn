@@ -1,6 +1,6 @@
 # LicenseLearn — Learn. Practice. Drive.
 
-An interactive, modern, four-level driving licence preparation game focused on **Indian traffic signs (IRC:67)**, **Motor Vehicles Act road-rule principles**, **defensive driving simulations**, and a **computer-based RTO mock examination simulator**.
+An interactive, modern, mobile-friendly four-level driving licence preparation game focused on **Indian traffic signs (IRC:67)**, **Motor Vehicles Act road-rule principles**, **defensive driving simulations**, and a **computer-based RTO mock examination simulator**.
 
 > **Educational Disclaimer:** LicenseLearn is an independent educational tool designed for learning and practice. It does **not** reproduce leaked official examination questions, and the generated practice certificate is **not** a legal driving licence. Always verify current state-specific Learner's Licence (LL) examination formats, fees, and rules on your official regional RTO / [Parivahan Sarathi](https://parivahan.gov.in) portal.
 
@@ -8,21 +8,22 @@ An interactive, modern, four-level driving licence preparation game focused on *
 
 | Level | Name | Difficulty | Gameplay Style | Unlock Target |
 | --- | --- | --- | --- | --- |
-| **1** | Traffic Sign Explorer | Easy | Identify the Sign, Drag-and-Drop Match, Classification (Mandatory / Cautionary / Informatory), Timed Quick Recognition + 32-sign Reference Library | ≥ 70% |
+| **1** | Traffic Sign Explorer | Easy | Identify the Sign, Tap/Drag Match, Classification (Mandatory / Cautionary / Informatory), Timed Quick Recognition + 32-sign Reference Library | ≥ 70% |
 | **2** | Road Rules Academy | Medium | 20 essential topics · Choose the Rule, True/False, Illustrated **Find the Mistake** road scenes, and Rule Matching | ≥ 75% |
-| **3** | Smart Driver Challenge | Hard | **Interactive HTML5 Canvas 2D top-down road simulation** with 10 animated scenarios, clickable hazard inspection, safe-driver scoring & unsafe decision penalties | ≥ 80% |
+| **3** | Smart Driver Challenge | Hard | **Interactive HTML5 Canvas 2D top-down road simulation** with 10 animated scenarios, tappable hazard inspection, safe-driver scoring & unsafe decision penalties | ≥ 80% |
 | **4** | RTO Exam Simulator | Advanced | Configurable CBT exam engine, randomised 215-question pool, countdown timer, question palette, Mark for Review, auto-submit, full answer review & printable Knowledge Certificate | Configurable (default 70%) |
 
 ## Additional Highlights
 
 - **215+ unique, structured questions** across 8 categories (Traffic Signs, Traffic Rules, Road Markings, Vehicle Safety, Driving Responsibilities, Legal Requirements, Emergency Situations, Practical Road Scenarios)
 - **32 custom SVG Indian traffic signs** following IRC:67 shapes & colour coding
+- **Mobile-First & Offline Ready**: Sticky mobile bottom navigation bar, safe-area insets, tap-to-match banners, 2-column mobile Sign Library, 16px form inputs, PWA manifest/icons, and **Capacitor 9 Android app** (`com.licenselearn.app`) with hardware Back button support
 - **Configurable State/UT presets** (India Practice Default, Maharashtra, Karnataka, Tamil Nadu, Delhi NCT, Kerala, Gujarat)
 - **Progression & Gamification**: XP, rank ladder, category accuracy analytics, exam history, streak tracking, and 6 unlockable achievements persisted in `localStorage`
 - **Web Audio API sound synthesizer** (correct/incorrect chimes, click, countdown tick, level complete fanfare, achievement unlock) with mute & volume controls — zero broken audio files
-- **Responsive Design**: Desktop, laptop, and tablet friendly, plus clean `@media print` certificate output
+- **Responsive Design**: Phone, tablet, laptop, and desktop friendly, plus clean `@media print` certificate output
 
-## Quick Start
+## Quick Start (Web)
 
 ```bash
 # 1. Install dependencies
@@ -38,14 +39,32 @@ npm run dev
 npm run build
 ```
 
+## Build Android APK (Capacitor)
+
+Requires Node.js, JDK 21, and Android SDK (`platforms/android-37.0`, `build-tools/36.0.0`).
+
+```bash
+npm install
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+The installable debug APK will be generated at:
+`android/app/build/outputs/apk/debug/app-debug.apk`
+
 ## Project Structure
 
 ```
 licenselearn/
 ├── index.html
 ├── package.json
+├── capacitor.config.ts          # Capacitor 9 Android config
 ├── tsconfig.json
 ├── vite.config.ts
+├── public/                      # PWA manifest & PNG/SVG launcher icons
+├── android/                     # Native Android shell (icons, splashes, WebView)
 ├── docs/
 │   ├── CONFIGURATION.md         # State presets, exam defaults & scoring rules
 │   └── QUESTION_BANK.md         # Schema, category distribution & source notes
@@ -53,9 +72,9 @@ licenselearn/
 │   └── validate-bank.mjs        # Automated integrity checker for 200+ questions
 └── src/
     ├── main.tsx
-    ├── App.tsx                  # State controller, routing, progression & toasts
+    ├── App.tsx                  # State controller, routing, Back button & toasts
     ├── types/index.ts           # TypeScript interfaces
-    ├── styles/global.css        # Design system, responsive layout & print styles
+    ├── styles/global.css        # Design system, mobile polish & print styles
     ├── utils/
     │   ├── audio.ts             # Web Audio synthesizer
     │   ├── shuffle.ts           # Fisher-Yates shuffle, timers, certificate ID
@@ -73,7 +92,7 @@ licenselearn/
     │   └── scenarios.ts         # 10 Canvas simulation scenarios
     └── components/
         ├── Logo.tsx
-        ├── Navbar.tsx
+        ├── Navbar.tsx           # Desktop header + sticky mobile bottom nav
         ├── Dashboard.tsx
         ├── ProgressView.tsx
         ├── AchievementsView.tsx
