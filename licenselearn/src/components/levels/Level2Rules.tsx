@@ -383,9 +383,14 @@ export const Level2Rules: React.FC<Level2Props> = ({ onRecordAnswer, onCompleteL
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
             <span className="badge badge-navy">Challenge D · {stageDSet.title}</span>
             <span style={{ fontSize: '0.84rem', color: '#475569' }}>
-              Drag a safety rule onto the matching situation (or click rule → click situation)
+              Tap or drag a safety rule onto the matching situation!
             </span>
           </div>
+          {dSelectedRule && (
+            <div style={{ background: '#FEF3C7', border: '1.5px solid #F5B800', color: '#78350F', borderRadius: 10, padding: '8px 12px', fontSize: '0.83rem', fontWeight: 700, marginBottom: 10 }}>
+              Selected rule: &ldquo;{stageDSet.pairs.find((p) => p.id === dSelectedRule)?.rule}&rdquo; — now tap its matching situation!
+            </div>
+          )}
 
           <div className="match-layout">
             <div style={{ display: 'grid', gap: 12 }}>
