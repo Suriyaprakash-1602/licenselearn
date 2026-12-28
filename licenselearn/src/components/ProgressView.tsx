@@ -16,6 +16,10 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ progress, onNavigate
   const rank = getDriverRank(progress.totalXP);
   const completedLevels = ([1, 2, 3, 4] as const).filter((id) => progress.levels[id].completed).length;
   const categories = Object.entries(progress.categoryStats).sort((a, b) => b[1].attempted - a[1].attempted);
+  const weakestCategory = categories
+    .filter(([, data]) => data.attempted >= 2)
+    .map(([cat, data]) => ({ cat, pct: Math.round((data.correct / data.attempted) * 100), attempted: data.attempted }))
+    .sort((a, b) => a.pct - b.pct)[0];
 
   return (
     <div>
@@ -104,6 +108,11 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ progress, onNavigate
         <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <TrendingUp size={20} color="#10B981" /> Category Accuracy Breakdown
         </h3>
+        {weakestCategory && weakestCategory.pct < 80 && (
+          <div style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#78350F', borderRadius: 10, padding: '10px 14px', fontSize: '0.86rem', marginBottom: 14 }}>
+            <strong>Recommended Focus:</strong> Practice <strong>{weakestCategory.cat}</strong> next ({weakestCategory.pct}% accuracy across {weakestCategory.attempted} questions).
+          </div>
+        )}
         {categories.length === 0 ? (
           <p style={{ color: '#64748B', fontSize: '0.92rem' }}>
             Start playing any level to track your strengths across traffic signs, rules, safety, and legal categories.
