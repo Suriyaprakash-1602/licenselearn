@@ -304,7 +304,7 @@ export const Level1Signs: React.FC<Level1Props> = ({ onRecordAnswer, onCompleteL
               <X size={14} /> Close
             </button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10, maxHeight: 340, overflowY: 'auto', paddingRight: 4 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(126px, 1fr))', gap: 10, maxHeight: 340, overflowY: 'auto', WebkitOverflowScrolling: 'touch', paddingRight: 4 }}>
             {TRAFFIC_SIGNS.map((s) => (
               <div key={s.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 12, padding: 10, textAlign: 'center' }}>
                 <TrafficSignSVG signId={s.id} size={58} />
@@ -398,9 +398,14 @@ export const Level1Signs: React.FC<Level1Props> = ({ onRecordAnswer, onCompleteL
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
             <span className="badge badge-navy">Challenge B · Drag &amp; Drop Matching ({Object.keys(bMatched).length}/{stageBSigns.length})</span>
             <span style={{ fontSize: '0.84rem', color: '#475569' }}>
-              Drag a description onto its sign — or click a description, then click a sign!
+              Tap or drag a description onto its matching sign!
             </span>
           </div>
+          {bSelectedDesc && (
+            <div style={{ background: '#FEF3C7', border: '1.5px solid #F5B800', color: '#78350F', borderRadius: 10, padding: '8px 12px', fontSize: '0.83rem', fontWeight: 700, marginBottom: 10 }}>
+              Selected: &ldquo;{SIGN_MAP[bSelectedDesc]?.shortDesc}&rdquo; — now tap its matching sign!
+            </div>
+          )}
 
           <div className="match-layout">
             <div className="match-targets">
