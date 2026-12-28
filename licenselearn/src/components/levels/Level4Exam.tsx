@@ -131,6 +131,33 @@ export const Level4Exam: React.FC<Level4Props> = ({ progress, onUpdateConfig, on
     return () => window.removeEventListener('keydown', onKey);
   }, [showConfirm]);
 
+  // Exam keyboard shortcuts: Arrows navigate, 1-4/A-D pick answer, R marks for review
+  useEffect(() => {
+    if (phase !== 'running' || showConfirm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+      const q = questions[currentIdx];
+      if (!q) return;
+      const key = e.key.toLowerCase();
+      const idxMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+      if (e.key === 'ArrowRight' && currentIdx + 1 < questions.length) {
+        audio.click();
+        setCurrentIdx((i) => i + 1);
+      } else if (e.key === 'ArrowLeft' && currentIdx > 0) {
+        audio.click();
+        setCurrentIdx((i) => i - 1);
+      } else if (key === 'r') {
+        audio.click();
+        setMarked((prev) => ({ ...prev, [q.id]: !prev[q.id] }));
+      } else if (key in idxMap && idxMap[key] < q.options.length) {
+        audio.click();
+        setAnswers((prev) => ({ ...prev, [q.id]: idxMap[key] }));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, showConfirm, questions, currentIdx]);
+
   const startExam = () => {
     audio.click();
     submittedRef.current = false;
