@@ -230,6 +230,9 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Navbar
         currentView={view}
         onNavigate={handleNavigate}
@@ -237,7 +240,7 @@ export const App: React.FC = () => {
         onToggleMute={handleToggleMute}
       />
 
-      <main className="main-container">
+      <main id="main-content" className="main-container" tabIndex={-1}>
         {view === 'dashboard' && <Dashboard progress={progress} onNavigate={handleNavigate} />}
         {view === 'level1' && (
           <Level1Signs

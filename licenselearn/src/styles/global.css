@@ -1644,3 +1644,31 @@ button, .option-btn, .draggable-card, .decision-btn, .q-num-btn {
     flex-shrink: 0;
   }
 }
+
+/* Accessibility: skip link & keyboard focus rings */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  background: var(--yellow);
+  color: var(--navy);
+  font-weight: 800;
+  padding: 10px 16px;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus {
+  left: 12px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
