@@ -131,6 +131,41 @@ export const Level1Signs: React.FC<Level1Props> = ({ onRecordAnswer, onCompleteL
     }
   }, [stage, correctCount, totalCount, sessionXP, onCompleteLevel]);
 
+  // Keyboard shortcuts (Escape closes library; 1-4 / A-D picks options; Enter advances)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+      if (e.key === 'Escape' && showGuide) {
+        setShowGuide(false);
+        return;
+      }
+      const key = e.key.toLowerCase();
+      const idxMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+      if (stage === 'A' && currentA) {
+        if (aPicked === null && key in idxMap && idxMap[key] < currentA.options.length) {
+          handlePickA(idxMap[key]);
+        } else if (aPicked !== null && e.key === 'Enter') {
+          nextA();
+        }
+      } else if (stage === 'C' && currentC) {
+        const cats: SignCategory[] = ['mandatory', 'cautionary', 'informatory'];
+        if (cPicked === null && (key === '1' || key === '2' || key === '3')) {
+          handlePickC(cats[Number(key) - 1]);
+        } else if (cPicked !== null && e.key === 'Enter') {
+          nextC();
+        }
+      } else if (stage === 'D' && currentD) {
+        if (dPicked === null && !dTimedOut && key in idxMap && idxMap[key] < currentD.options.length) {
+          handlePickD(idxMap[key]);
+        } else if ((dPicked !== null || dTimedOut) && e.key === 'Enter') {
+          nextD();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const restartLevel = () => {
     audio.click();
     completedRef.current = false;
