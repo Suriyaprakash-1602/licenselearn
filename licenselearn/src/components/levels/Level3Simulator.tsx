@@ -706,7 +706,7 @@ export const Level3Simulator: React.FC<Level3Props> = ({ onRecordAnswer, onCompl
     const cx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
     const cy = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
 
-    const hit = scenario.inspectables.find((obj) => Math.hypot(cx - obj.x, cy - obj.y) <= obj.r + 14);
+    const hit = scenario.inspectables.find((obj) => Math.hypot(cx - obj.x, cy - obj.y) <= obj.r + 22);
     if (hit) {
       audio.click();
       setInspected(hit);
@@ -786,7 +786,7 @@ export const Level3Simulator: React.FC<Level3Props> = ({ onRecordAnswer, onCompl
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, color: '#E2E8F0', fontSize: '0.84rem', flexWrap: 'wrap', gap: 8 }}>
                 <strong>{scenario.title} — {scenario.subtitle}</strong>
                 <span style={{ color: '#38BDF8', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <Eye size={14} /> Click pulsing circles to inspect hazards
+                  <Eye size={14} /> Tap pulsing circles to inspect hazards
                 </span>
               </div>
               <canvas
