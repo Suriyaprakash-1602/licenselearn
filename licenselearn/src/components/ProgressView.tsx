@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, CheckCircle2, Clock, Target, TrendingUp } from 'lucide-react';
+import { Award, CheckCircle2, Clock, Download, Target, TrendingUp } from 'lucide-react';
 import { PlayerProgress, ViewId } from '../types';
 import { LEVEL_METADATA } from '../data/config';
 import { BANK_STATS } from '../data/questionBank';
@@ -21,6 +21,16 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ progress, onNavigate
     .map(([cat, data]) => ({ cat, pct: Math.round((data.correct / data.attempted) * 100), attempted: data.attempted }))
     .sort((a, b) => a.pct - b.pct)[0];
 
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(progress, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `licenselearn-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div>
       <div className="level-header">
@@ -30,9 +40,14 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ progress, onNavigate
             Driver Rank: <strong>{rank.title}</strong> · Question Bank: {BANK_STATS.total} curated questions
           </p>
         </div>
-        <button className="btn btn-outline btn-sm" onClick={() => onNavigate('dashboard')}>
-          Back to Dashboard
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn btn-outline btn-sm" onClick={handleExport}>
+            <Download size={15} /> Export Backup
+          </button>
+          <button className="btn btn-outline btn-sm" onClick={() => onNavigate('dashboard')}>
+            Back to Dashboard
+          </button>
+        </div>
       </div>
 
       <div className="stats-grid" style={{ marginBottom: 22 }}>
