@@ -98,6 +98,46 @@ export const Level2Rules: React.FC<Level2Props> = ({ onRecordAnswer, onCompleteL
 
   // Stage A
   const currentA = stageAQuestions[aIdx];
+
+  // Keyboard shortcuts for Level 2 quizzes
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+      const key = e.key.toLowerCase();
+      const idxMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+      if (stage === 'A' && currentA) {
+        if (aPicked === null && key in idxMap && idxMap[key] < currentA.options.length) {
+          handlePickA(idxMap[key]);
+        } else if (aPicked !== null && e.key === 'Enter') {
+          audio.click();
+          if (aIdx + 1 < stageAQuestions.length) {
+            setAIdx((i) => i + 1);
+            setAPicked(null);
+          } else {
+            setDoneStages((d) => [...d, 'A']);
+            setStage('B');
+          }
+        }
+      } else if (stage === 'B' && stageBQuestions[bIdx]) {
+        if (bPicked === null && (key === 't' || key === '1')) {
+          handlePickB(0);
+        } else if (bPicked === null && (key === 'f' || key === '2')) {
+          handlePickB(1);
+        } else if (bPicked !== null && e.key === 'Enter') {
+          audio.click();
+          if (bIdx + 1 < stageBQuestions.length) {
+            setBIdx((i) => i + 1);
+            setBPicked(null);
+          } else {
+            setDoneStages((d) => [...d, 'B']);
+            setStage('C');
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const handlePickA = (idx: number) => {
     if (aPicked !== null) return;
     setAPicked(idx);
