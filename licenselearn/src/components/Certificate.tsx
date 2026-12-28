@@ -68,7 +68,7 @@ export const Certificate: React.FC<CertificateProps> = ({
         </p>
       </div>
 
-      <div className="no-print" style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 14 }}>
+      <div className="no-print" style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
         <button className="btn btn-navy btn-sm" onClick={() => window.print()}>
           <Printer size={15} /> Print / Save as PDF
         </button>
@@ -76,6 +76,9 @@ export const Certificate: React.FC<CertificateProps> = ({
           <Award size={16} /> Saved to your exam history
         </span>
       </div>
+      <p className="no-print" style={{ textAlign: 'center', fontSize: '0.78rem', color: '#64748B', marginTop: 8 }}>
+        On mobile phones or inside the Android app, you can also take a screenshot of the certificate frame to save or share it.
+      </p>
     </div>
   );
 };
